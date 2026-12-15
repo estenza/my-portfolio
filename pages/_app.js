@@ -6,6 +6,7 @@ import '@/styles/globals.css';
 import { Golos_Text } from 'next/font/google';
 import Meta from '@/components/Meta';
 import TypographyGlue from '@/components/TypographyGlue';
+import { trackMetrikaPage } from '@/lib/yandexMetrika';
 
 
 
@@ -19,8 +20,15 @@ const golos = Golos_Text({
 function MyApp({ Component, pageProps }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const { pathname } = useRouter();
+  const { pathname, events, asPath, isReady } = useRouter();
   const isCasePage = ['/uchi', '/parkly', '/concepts', '/noomad'].includes(pathname);
+
+  useEffect(() => {
+    if (!isReady) return;
+    trackMetrikaPage(asPath);
+    events.on('routeChangeComplete', trackMetrikaPage);
+    return () => events.off('routeChangeComplete', trackMetrikaPage);
+  }, [asPath, events, isReady]);
 
   useEffect(() => {
     const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
