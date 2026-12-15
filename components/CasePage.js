@@ -11,10 +11,10 @@ function classNames(...names) {
  * Визуальные блоки внутри остаются у конкретного кейса, а сетка, поверхности,
  * контейнер и футер поддерживаются в одном месте.
  */
-export function CasePage({ children, className = '', year = '2026' }) {
+export function CasePage({ children, className = '', year = '2026', homeHref, homeLabel, projectContact }) {
   return (
     <main className={classNames(styles.page, className)}>
-      <MainHeader />
+      <MainHeader homeHref={homeHref} homeLabel={homeLabel} projectContact={projectContact} />
       {children}
       <SiteFooter year={year} />
     </main>

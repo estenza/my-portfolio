@@ -1,4 +1,4 @@
-name: Deploy to Beget
+name: Deploy to FirstVDS
 
 on:
   push:
@@ -32,33 +32,43 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Verify WB Helper export
+        run: test -s out/wbhelper/index.html
+
       - name: Configure SSH
         env:
-          BEGET_SSH_KEY: ${{ secrets.BEGET_SSH_KEY }}
-          BEGET_KNOWN_HOSTS: ${{ secrets.BEGET_KNOWN_HOSTS }}
+          FIRSTVDS_SSH_KEY: ${{ secrets.FIRSTVDS_SSH_KEY }}
+          FIRSTVDS_KNOWN_HOSTS: ${{ secrets.FIRSTVDS_KNOWN_HOSTS }}
         run: |
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$BEGET_SSH_KEY" > ~/.ssh/beget_deploy_key
-          printf '%s\n' "$BEGET_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/beget_deploy_key ~/.ssh/known_hosts
+          printf '%s\n' "$FIRSTVDS_SSH_KEY" > ~/.ssh/firstvds_deploy_key
+          printf '%s\n' "$FIRSTVDS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/firstvds_deploy_key ~/.ssh/known_hosts
 
       - name: Deploy static export
         env:
-          BEGET_HOST: ${{ secrets.BEGET_HOST }}
-          BEGET_USER: ${{ secrets.BEGET_USER }}
+          FIRSTVDS_HOST: ${{ secrets.FIRSTVDS_HOST }}
+          FIRSTVDS_USER: ${{ secrets.FIRSTVDS_USER }}
         run: |
-          rsync -az --no-perms --omit-dir-times --delete \
-            --exclude='.ssh/' \
+          rsync -az --no-perms --omit-dir-times \
             --exclude='.well-known/' \
             --exclude='cgi-bin/' \
-            -e "ssh -i ~/.ssh/beget_deploy_key -o IdentitiesOnly=yes" \
-            out/ "$BEGET_USER@$BEGET_HOST:./"
+            -e "ssh -i ~/.ssh/firstvds_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
+            out/ "$FIRSTVDS_USER@$FIRSTVDS_HOST:/var/www/vadimzaripov.ru/"
 
       - name: Verify deployment
         env:
-          BEGET_HOST: ${{ secrets.BEGET_HOST }}
-          BEGET_USER: ${{ secrets.BEGET_USER }}
+          FIRSTVDS_HOST: ${{ secrets.FIRSTVDS_HOST }}
+          FIRSTVDS_USER: ${{ secrets.FIRSTVDS_USER }}
         run: |
-          ssh -i ~/.ssh/beget_deploy_key -o IdentitiesOnly=yes \
-            "$BEGET_USER@$BEGET_HOST" \
-            "test -f index.html && test -f parkly/index.html"
+          ssh -i ~/.ssh/firstvds_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "$FIRSTVDS_USER@$FIRSTVDS_HOST" \
+            "test -s /var/www/vadimzaripov.ru/index.html && test -s /var/www/vadimzaripov.ru/parkly/index.html && test -s /var/www/vadimzaripov.ru/wbhelper/index.html"
+
+      - name: Verify public pages
+        run: |
+          for path in / /parkly/ /noomad/ /uchi/ /concepts/ /ux-ui/ /wbhelper; do
+            curl --fail --silent --show-error --location --max-time 30 --output /dev/null "https://vadimzaripov.ru$path"
+          done
+          curl --fail --silent --show-error --location --max-time 30 https://vadimzaripov.ru/wbhelper/ -o /tmp/wbhelper.html
+          cmp out/wbhelper/index.html /tmp/wbhelper.html

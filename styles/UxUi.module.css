@@ -1,0 +1,64 @@
+.contactButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--text-primary);
+  color: #fff;
+  font-size: var(--type-small);
+  line-height: var(--type-small-leading);
+  text-decoration: none;
+}
+
+.contactButton:hover {
+  background: #393939;
+  color: #fff;
+}
+
+.contactButton:focus-visible,
+.textLink:focus-visible {
+  outline: 2px solid #202020;
+  outline-offset: 4px;
+}
+
+.contact {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  width: var(--layout-width);
+  margin: clamp(48px, 7vw, 96px) auto 0;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: var(--container-radius, 24px);
+  background: #f5f5f5;
+  scroll-margin-top: 88px;
+}
+
+.contact h2 {
+  font-size: var(--type-heading);
+  line-height: var(--type-heading-leading);
+  font-weight: 500;
+}
+
+.contactLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.textLink {
+  width: fit-content;
+  font-size: var(--type-small);
+  line-height: var(--type-small-leading);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 639px) {
+  .headerContactButton {
+    padding-inline: 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
